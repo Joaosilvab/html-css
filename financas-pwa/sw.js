@@ -1,5 +1,5 @@
 /* Service worker: deixa o app funcionando offline e sempre pega a versão nova quando há internet */
-const VERSION = 2;
+const VERSION = 3;
 const CACHE = 'financas-v' + VERSION;
 const ASSETS = [
   './',
