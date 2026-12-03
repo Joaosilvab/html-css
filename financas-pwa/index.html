@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Minhas Finanças</title>
+  <meta name="description" content="Controle das finanças do mês: salário, contas fixas, parcelas do cartão e quanto sobra.">
+  <meta name="theme-color" content="#12a26b">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Finanças">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="icon-btn" id="prevMonth" aria-label="Mês anterior">‹</button>
+    <button class="month" id="monthLabel" aria-label="Voltar para o mês atual"></button>
+    <button class="icon-btn" id="nextMonth" aria-label="Próximo mês">›</button>
+    <button class="icon-btn menu-btn" id="btnMenu" aria-label="Menu">⋯</button>
+  </header>
+
+  <main>
+    <section class="summary">
+      <label class="salary">
+        <span>Salário do mês</span>
+        <input id="salary" type="text" inputmode="decimal" autocomplete="off" placeholder="R$ 0,00">
+        <small id="salaryHint"></small>
+      </label>
+
+      <div class="totals">
+        <div><span>Despesas</span><strong id="totalDespesas">R$ 0,00</strong></div>
+        <div class="left"><span>Vai sobrar</span><strong id="sobra">R$ 0,00</strong></div>
+      </div>
+      <div class="bar" aria-hidden="true"><div id="barFill"></div></div>
+      <div class="paid-line">
+        <span>Já pago: <b id="jaPago">R$ 0,00</b></span>
+        <span>Falta pagar: <b id="faltaPagar">R$ 0,00</b></span>
+      </div>
+    </section>
+
+    <section class="group" data-tipo="fixa">
+      <div class="group-head">
+        <h2>Contas fixas</h2>
+        <span class="group-total" id="totFixas"></span>
+      </div>
+      <ul class="list" id="listFixas"></ul>
+      <button class="add-line" data-add="fixa">+ Conta fixa</button>
+    </section>
+
+    <section class="group" data-tipo="parcela">
+      <div class="group-head">
+        <h2>Cartão · parcelas</h2>
+        <span class="group-total" id="totParcelas"></span>
+      </div>
+      <ul class="list" id="listParcelas"></ul>
+      <button class="add-line" data-add="parcela">+ Compra parcelada</button>
+    </section>
+
+    <section class="group" data-tipo="avulsa">
+      <div class="group-head">
+        <h2>Outras despesas do mês</h2>
+        <span class="group-total" id="totAvulsas"></span>
+      </div>
+      <ul class="list" id="listAvulsas"></ul>
+      <button class="add-line" data-add="avulsa">+ Despesa só deste mês</button>
+    </section>
+  </main>
+
+  <button class="fab" id="fab" aria-label="Adicionar despesa">+</button>
+
+  <!-- Folha de adicionar/editar -->
+  <div class="sheet-bg" id="sheetBg" hidden>
+    <form class="sheet" id="sheet" autocomplete="off">
+      <div class="grip"></div>
+      <h3 id="sheetTitle">Nova despesa</h3>
+
+      <div class="seg" id="typeSeg" role="radiogroup">
+        <button type="button" data-type="fixa">Fixa</button>
+        <button type="button" data-type="parcela">Parcelada</button>
+        <button type="button" data-type="avulsa">Só este mês</button>
+      </div>
+      <p class="type-help" id="typeHelp"></p>
+
+      <label class="field">
+        <span>Nome</span>
+        <input id="fNome" type="text" placeholder="Ex.: Luz, Internet, Celular novo…" maxlength="60" required>
+      </label>
+
+      <div class="field parcela-only seg small" id="valorModo">
+        <button type="button" data-modo="parcela" class="on">Valor da parcela</button>
+        <button type="button" data-modo="total">Valor total</button>
+      </div>
+
+      <label class="field">
+        <span id="fValorLabel">Valor</span>
+        <input id="fValor" type="text" inputmode="decimal" placeholder="R$ 0,00" required>
+      </label>
+
+      <div class="row parcela-only">
+        <label class="field">
+          <span>Nº de parcelas</span>
+          <input id="fParcelas" type="number" inputmode="numeric" min="1" max="120" value="10">
+        </label>
+        <label class="field">
+          <span>Parcela deste mês</span>
+          <input id="fAtual" type="number" inputmode="numeric" min="1" max="120" value="1">
+        </label>
+      </div>
+      <p class="preview parcela-only" id="parcelaPreview"></p>
+
+      <label class="check fixa-edit-only">
+        <input type="checkbox" id="fProximos" checked>
+        <span>Usar este valor também nos próximos meses</span>
+      </label>
+
+      <div class="sheet-actions">
+        <button type="button" class="btn ghost" id="btnCancel">Cancelar</button>
+        <button type="submit" class="btn primary" id="btnSave">Adicionar</button>
+      </div>
+
+      <div class="danger-zone" id="dangerZone" hidden></div>
+    </form>
+  </div>
+
+  <!-- Menu -->
+  <div class="sheet-bg" id="menuBg" hidden>
+    <div class="sheet">
+      <div class="grip"></div>
+      <h3>Menu</h3>
+      <button class="menu-item" id="btnInstall" hidden>⬇ Instalar app no celular</button>
+      <button class="menu-item" id="btnExport">💾 Salvar cópia de segurança</button>
+      <label class="menu-item">📂 Restaurar cópia de segurança
+        <input type="file" id="fileImport" accept="application/json,.json" hidden>
+      </label>
+      <p class="note">Seus dados ficam guardados só neste aparelho. Faça uma cópia de vez em quando para não perder nada.</p>
+      <div class="sheet-actions"><button class="btn ghost" id="btnCloseMenu">Fechar</button></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
