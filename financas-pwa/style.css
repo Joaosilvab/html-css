@@ -46,20 +46,25 @@ button { cursor: pointer; }
 
 /* Topo */
 .topbar {
-  position: sticky; top: 0; z-index: 5;
+  position: sticky; top: calc(10px + env(safe-area-inset-top)); z-index: 5;
   display: flex; align-items: center; gap: 4px;
-  padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
+  max-width: 616px;
+  margin: calc(10px + env(safe-area-inset-top)) auto 0;
+  padding: 6px 8px;
+  border-radius: 999px;
   background: var(--green);
   color: #fff;
+  box-shadow: 0 6px 18px rgba(18, 162, 107, .35);
 }
+@media (max-width: 640px) { .topbar { margin-left: 12px; margin-right: 12px; } }
 .icon-btn {
-  width: 44px; height: 44px; border: 0; border-radius: 12px;
+  width: 44px; height: 44px; border: 0; border-radius: 50%;
   background: transparent; color: #fff; font-size: 28px; line-height: 1;
 }
 .icon-btn:active { background: rgba(255,255,255,.18); }
 .month {
   flex: 1; border: 0; background: transparent; color: #fff;
-  font-size: 19px; font-weight: 700; padding: 8px;
+  font-size: 19px; font-weight: 700; padding: 8px; border-radius: 999px;
 }
 .menu-btn { font-size: 24px; }
 
