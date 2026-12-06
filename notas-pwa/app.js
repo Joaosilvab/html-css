@@ -537,6 +537,18 @@
     }
   }
 
+  // Seletor de cor livre: o iPhone não avisa quando a pessoa escolhe a MESMA cor de antes
+  // (o marcador já abre nela). Aplica também ao fechar o seletor, se nada foi aplicado.
+  function bindColorPicker(input, apply) {
+    let applied = true;
+    input.addEventListener('click', () => { applied = false; });
+    input.addEventListener('focus', () => { applied = false; });
+    const go = () => { applied = true; apply(input.value); };
+    input.addEventListener('input', go);
+    input.addEventListener('change', go);
+    input.addEventListener('blur', () => { if (!applied) go(); });
+  }
+
   // ---------- Escrever com o dedo direto na nota (junto com o texto) ----------
   const PEN_COLORS = ['#111111', '#ffffff', '#d32f2f', '#ef6c00', '#2e7d32', '#1565c0', '#6a1b9a', '#ad1457'];
   const PEN_SIZES = [[2, 'Fino'], [4, 'Médio'], [7, 'Grosso']];
@@ -583,7 +595,7 @@
     const custom = document.createElement('label');
     custom.className = 'swatch swatch-custom'; custom.title = 'Outra cor';
     const ci = document.createElement('input'); ci.type = 'color';
-    ci.addEventListener('change', () => { color = ci.value; paintSel(); });
+    bindColorPicker(ci, v => { color = v; paintSel(); });
     custom.appendChild(ci); colorsEl.appendChild(custom);
     for (const [s, label] of PEN_SIZES) {
       const b = document.createElement('button');
@@ -890,7 +902,7 @@
       custom.title = 'Outra cor';
       const input = document.createElement('input');
       input.type = 'color';
-      input.addEventListener('change', () => apply(input.value));
+      bindColorPicker(input, apply);
       custom.appendChild(input);
       p.appendChild(custom);
       bar.appendChild(p);
@@ -1254,7 +1266,7 @@
   setTimeout(cleanupImages, 3000);
 
   // ---------- Versão e "Atualizar app" ----------
-  const APP_VERSION = 16;
+  const APP_VERSION = 17;
   $('#appVersion').textContent = 'Versão ' + APP_VERSION;
   if (/[?&]v=/.test(location.search)) history.replaceState(null, '', location.pathname);
   $('#btnUpdate').addEventListener('click', async () => {
